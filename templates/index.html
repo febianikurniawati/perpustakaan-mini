@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perpustakaan Mini</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px 16px;
+      color: #1f2937;
+    }
+    .wadah { max-width: 720px; margin: 0 auto; }
+    h1 { color: white; text-align: center; margin: 0 0 4px; font-size: 2rem; }
+    .sub { color: #e0e7ff; text-align: center; margin: 0 0 24px; }
+    .kartu {
+      background: white;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    }
+    .kartu h2 { margin: 0 0 14px; font-size: 1.15rem; color: #4f46e5; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    input:focus, select:focus { outline: 2px solid #7c3aed; border-color: transparent; }
+    .baris { display: flex; gap: 12px; }
+    .baris > div { flex: 1; }
+    .tombol-tambah {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      background: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tombol-tambah:hover { background: #4338ca; }
+    #pesan {
+      display: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-left: 4px solid #dc2626;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .lencana {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-right: 8px;
+      color: white;
+      text-transform: uppercase;
+    }
+    .buku { background: #059669; }
+    .majalah { background: #d97706; }
+    .tombol-hapus {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tombol-hapus:hover { background: #fecaca; }
+    .kosong { text-align: center; color: #6b7280; padding: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wadah">
+    <h1>📚 Perpustakaan Mini</h1>
+    <p class="sub">Kelola koleksi buku dan majalah</p>
+
+    <div class="kartu">
+      <h2>Tambah Koleksi</h2>
+
+      <label for="jenis">Jenis</label>
+      <select id="jenis">
+        <option value="buku">Buku</option>
+        <option value="majalah">Majalah</option>
+      </select>
+
+      <label for="judul">Judul</label>
+      <input id="judul" placeholder="Contoh: Laskar Pelangi">
+
+      <div class="baris">
+        <div>
+          <label for="tahun">Tahun</label>
+          <input id="tahun" type="number" placeholder="2005">
+        </div>
+        <div>
+          <label for="extra">Penulis (buku) / Edisi (majalah)</label>
+          <input id="extra" placeholder="Andrea Hirata">
+        </div>
+      </div>
+
+      <button class="tombol-tambah" onclick="tambah()">Tambah</button>
+      <div id="pesan"></div>
+    </div>
+
+    <div class="kartu">
+      <h2>Daftar Koleksi</h2>
+      <ul id="daftar"></ul>
+    </div>
+  </div>
+
+<script>
+// Mengambil semua data dari API lalu menampilkannya
+async function muat() {
+  const res = await fetch("/api/items");
+  const data = await res.json();
+  const daftar = document.getElementById("daftar");
+
+  if (data.length === 0) {
+    daftar.innerHTML = '<li class="kosong">Belum ada koleksi.</li>';
+    return;
+  }
+  daftar.innerHTML = data.map(i =>
+    `<li>
+       <span><span class="lencana ${i.jenis}">${i.jenis}</span>${i.deskripsi}</span>
+       <button class="tombol-hapus" onclick="hapus(${i.id})">Hapus</button>
+     </li>`
+  ).join("");
+}
+
+// Mengirim data baru ke API
+async function tambah() {
+  const body = {
+    jenis: document.getElementById("jenis").value,
+    judul: document.getElementById("judul").value,
+    tahun: parseInt(document.getElementById("tahun").value),
+    extra: document.getElementById("extra").value
+  };
+  const res = await fetch("/api/items", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  const pesan = document.getElementById("pesan");
+
+  if (res.ok) {
+    pesan.style.display = "none";
+    document.getElementById("judul").value = "";
+    document.getElementById("tahun").value = "";
+    document.getElementById("extra").value = "";
+    muat();
+  } else {
+    pesan.textContent = data.error;
+    pesan.style.display = "block";
+  }
+}
+
+// Menghapus data
+async function hapus(id) {
+  await fetch("/api/items/" + id, { method: "DELETE" });
+  muat();
+}
+
+muat();
+</script>
+</body>
+</html>

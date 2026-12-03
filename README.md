@@ -7,7 +7,7 @@
 
 ## Tautan
 - Repositori GitHub : https://github.com/febianikurniawati/perpustakaan-mini.git
-- Video Tutorial    : (diisi setelah video diunggah)
+- Video Tutorial    : (https://drive.google.com/file/d/1s7cLdqmwOw58h1BmAlab7qcWdAwupqB3/view?usp=drivesdk)
 
 ## Deskripsi
 Aplikasi web sederhana untuk mengelola koleksi perpustakaan (buku dan majalah).
